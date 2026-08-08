@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ek Khat, Tumhare Naam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0c0a10;
+    --bg-1:#150f1a;
+    --paper:#fbf3e7;
+    --paper-2:#f4e8d4;
+    --ink:#3b2a22;
+    --ink-soft:#7a5c47;
+    --gold:#cda05a;
+    --gold-light:#eccd8f;
+    --rose:#c9556f;
+    --rose-deep:#8f2f45;
+    --line: rgba(59,42,34,0.16);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    min-height:100svh;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(205,160,90,0.10), transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(201,85,111,0.10), transparent 55%),
+      var(--bg-0);
+    color:var(--ink);
+    font-family:'Sora', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ============ ambient gold dust ============ */
+  .dust{
+    position:fixed;
+    top:-4vh;
+    pointer-events:none;
+    opacity:0.55;
+    z-index:1;
+    border-radius:50%;
+    background:var(--gold-light);
+    animation:drift linear infinite;
+  }
+  @keyframes drift{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(112vh);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .dust{display:none;}
+    *{scroll-behavior:auto !important;}
+  }
+  #password-screen{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(201,85,111,0.14), transparent 55%),
+      var(--bg-0);
+    transition:opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #password-screen.gone{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .password-box{
+    width:min(420px, 88vw);
+    padding:42px 30px 34px;
+    text-align:center;
+    background:rgba(21,15,26,0.92);
+    border:1px solid rgba(205,160,90,0.35);
+    border-radius:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.55);
+  }
+  .password-lock{
+    font-size:2.5rem;
+    margin-bottom:12px;
+  }
+  .password-box h2{
+    margin:0 0 8px;
+    color:var(--gold-light);
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:2rem;
+  }
+  .password-box p{
+    margin:0 0 22px;
+    color:#aaa0aa;
+    font-size:0.82rem;
+  }
+  .password-input{
+    width:100%;
+    padding:13px 15px;
+    border:1px solid rgba(205,160,90,0.35);
+    border-radius:8px;
+    outline:none;
+    background:#0f0b13;
+    color:#fff;
+    font:inherit;
+    text-align:center;
+    letter-spacing:0.12em;
+  }
+  .password-input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(205,160,90,0.10);
+  }
+  .password-btn{
+    width:100%;
+    margin-top:12px;
+    padding:13px 15px;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+    background:linear-gradient(135deg,var(--rose-deep),var(--rose));
+    color:#fff;
+    font:600 0.85rem 'Sora',sans-serif;
+    transition:transform 0.2s ease, filter 0.2s ease;
+  }
+  .password-btn:hover{transform:translateY(-1px);filter:brightness(1.08);}
+  .password-error{
+    min-height:18px;
+    margin-top:10px !important;
+    margin-bottom:0 !important;
+    color:#e98b9f !important;
+    font-size:0.72rem !important;
+  }
+
+
+  /* ============ ENVELOPE INTRO ============ */
+  #envelope-screen{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--bg-0);
+    transition:opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #envelope-screen.gone{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .envelope-wrap{
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+  }
+  .envelope{
+    width:230px;
+    height:160px;
+    position:relative;
+    margin:0 auto 30px;
+    filter:drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+  }
+  .env-body{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(160deg, var(--paper), var(--paper-2));
+    border-radius:8px;
+  }
+  .env-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:0;
+    border-left:115px solid transparent;
+    border-right:115px solid transparent;
+    border-top:95px solid #e9d8bc;
+    transform-origin:top;
+    transition:transform 0.7s cubic-bezier(.6,-0.28,.74,.05);
+    border-radius:8px 8px 0 0;
+  }
+  .envelope-wrap.open .env-flap{
+    transform:rotateX(180deg);
+  }
+  .env-seal{
+    position:absolute;
+    top:58px; left:50%;
+    transform:translate(-50%,0);
+    width:46px; height:46px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--rose), var(--rose-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    box-shadow:0 4px 14px rgba(143,47,69,0.5);
+    z-index:3;
+    transition:opacity 0.3s ease;
+  }
+  .envelope-wrap.open .env-seal{opacity:0;}
+  .envelope-wrap p.cue{
+    font-family:'Caveat',cursive;
+    font-size:1.3rem;
+    color:var(--gold-light);
+    letter-spacing:0.02em;
+  }
+  .envelope-wrap p.cue-sub{
+    font-size:0.72rem;
+    color:#9c8f97;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    margin-top:6px;
+  }
+
+  /* ============ LETTER STAGE ============ */
+  #letter-stage{
+    position:relative;
+    z-index:2;
+    display:flex;
+    justify-content:center;
+    padding:8vh 5vw 6vh;
+  }
+  .letter-paper{
+    max-width:640px;
+    width:100%;
+    background:
+      linear-gradient(180deg, var(--paper) 0%, var(--paper) 100%);
+    border-radius:4px;
+    box-shadow:
+      0 40px 90px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(205,160,90,0.25);
+    padding:70px 8vw 60px;
+    position:relative;
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity 0.9s ease, transform 0.9s ease;
+  }
+  .letter-paper.shown{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .letter-paper::before{
+    content:"";
+    position:absolute;
+    inset:14px;
+    border:1px solid rgba(205,160,90,0.35);
+    pointer-events:none;
+  }
+  .corner-flourish{
+    position:absolute;
+    width:34px; height:34px;
+    border:1px solid var(--gold);
+    opacity:0.6;
+  }
+  .corner-flourish.tl{top:20px; left:20px; border-right:none; border-bottom:none;}
+  .corner-flourish.tr{top:20px; right:20px; border-left:none; border-bottom:none;}
+  .corner-flourish.bl{bottom:20px; left:20px; border-right:none; border-top:none;}
+  .corner-flourish.br{bottom:20px; right:20px; border-left:none; border-top:none;}
+
+  .letter-eyebrow{
+    text-align:center;
+    font-family:'Caveat',cursive;
+    font-size:1.4rem;
+    color:var(--rose-deep);
+    margin:0 0 4px;
+  }
+  .letter-title{
+    text-align:center;
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.9rem,5vw,2.7rem);
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .letter-title .to-name{
+    display:block;
+    font-size:0.5em;
+    font-style:normal;
+    letter-spacing:0.08em;
+    color:var(--gold);
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+  .divider{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin:26px 0 34px;
+  }
+  .divider .diamond{
+    width:7px; height:7px;
+    background:var(--gold);
+    transform:rotate(45deg);
+  }
+  .divider .rule{
+    height:1px;
+    width:70px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .letter-body p{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.18rem;
+    line-height:2.05;
+    color:var(--ink);
+    margin:0 0 20px;
+  }
+  .letter-body p.first::first-letter{
+    font-size:3.1rem;
+    line-height:0.75;
+    font-weight:600;
+    color:var(--rose-deep);
+    float:left;
+    padding-right:10px;
+    padding-top:6px;
+    font-family:'Cormorant Garamond',serif;
+  }
+  .letter-body p.highlight{
+    font-style:italic;
+    color:var(--rose-deep);
+    text-align:center;
+    font-size:1.28rem;
+    margin:34px 0;
+  }
+
+  /* ---------- photo gallery, vintage corners ---------- */
+  .gallery{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:26px;
+    margin:44px 0 40px;
+  }
+  .photo-card{
+    width:150px;
+    background:#fffdf9;
+    padding:9px 9px 26px;
+    box-shadow:0 14px 30px rgba(59,42,34,0.25);
+    position:relative;
+    transform:rotate(var(--r));
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .photo-card:nth-child(1){--r:-4deg;}
+  .photo-card:nth-child(2){--r:3deg;}
+  .photo-card:nth-child(3){--r:-2deg;}
+  .photo-card:nth-child(4){--r:4deg;}
+  .photo-card:nth-child(5){--r:-3deg;}
+  .photo-card:hover{
+    transform:rotate(0deg) scale(1.08) translateY(-4px);
+    box-shadow:0 22px 44px rgba(59,42,34,0.35);
+    z-index:5;
+  }
+  .photo-card .ph-frame{
+    aspect-ratio:4/5;
+    overflow:hidden;
+    background:#eee;
+    position:relative;
+  }
+  .photo-card .ph-frame img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    filter:sepia(0.12) saturate(1.05);
+  }
+  .photo-card .corner{
+    position:absolute;
+    width:16px; height:16px;
+    background:var(--gold-light);
+    opacity:0.9;
+  }
+  .photo-card .corner.tl{top:-1px; left:-1px; clip-path:polygon(0 0,100% 0,0 100%);}
+  .photo-card .corner.br{bottom:-1px; right:-1px; clip-path:polygon(100% 0,100% 100%,0 100%);}
+  .photo-card .ph-cap{
+    position:absolute;
+    bottom:6px; left:0; right:0;
+    text-align:center;
+    font-family:'Caveat',cursive;
+    font-size:0.95rem;
+    color:var(--ink-soft);
+  }
+
+  .letter-signoff{
+    margin-top:46px;
+    text-align:right;
+  }
+  .letter-signoff p{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+    font-size:1.05rem;
+  }
+  .letter-signoff .sign{
+    font-family:'Caveat',cursive;
+    font-size:2.1rem;
+    color:var(--rose-deep);
+  }
+
+  .wax-final{
+    width:56px; height:56px;
+    margin:36px auto 0;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--rose), var(--rose-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+    box-shadow:0 6px 20px rgba(143,47,69,0.5), inset 0 2px 4px rgba(255,255,255,0.25);
+  }
+
+  /* ================= SHAYARI GALLERY (new section) ================= */
+  #shayari-stage{
+    position:relative;
+    z-index:2;
+    display:flex;
+    justify-content:center;
+    padding:0 5vw 12vh;
+  }
+  .shayari-paper{
+    max-width:640px;
+    width:100%;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:
+      0 40px 90px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(205,160,90,0.25);
+    padding:56px 8vw 60px;
+    position:relative;
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity 0.9s ease, transform 0.9s ease;
+  }
+  .shayari-paper.shown{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .shayari-paper::before{
+    content:"";
+    position:absolute;
+    inset:14px;
+    border:1px solid rgba(205,160,90,0.35);
+    pointer-events:none;
+  }
+  .shayari-heading{
+    text-align:center;
+    margin-bottom:40px;
+  }
+  .shayari-heading .letter-eyebrow{margin-bottom:4px;}
+  .shayari-heading h2{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:clamp(1.6rem,4.4vw,2.2rem);
+    margin:0;
+    color:var(--ink);
+  }
+
+  .shayari-grid{
+    display:flex;
+    flex-direction:column;
+    gap:52px;
+  }
+  .shayari-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  .shayari-photo{
+    width:210px;
+    background:#fffdf9;
+    padding:10px 10px 16px;
+    box-shadow:0 16px 34px rgba(59,42,34,0.28);
+    position:relative;
+    transform:rotate(var(--sr));
+    margin-bottom:22px;
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .shayari-item:nth-child(1) .shayari-photo{--sr:-2.5deg;}
+  .shayari-item:nth-child(2) .shayari-photo{--sr:2deg;}
+  .shayari-item:nth-child(3) .shayari-photo{--sr:-1.5deg;}
+  .shayari-item:nth-child(4) .shayari-photo{--sr:2.5deg;}
+  .shayari-item:nth-child(5) .shayari-photo{--sr:-2deg;}
+  .shayari-item:nth-child(6) .shayari-photo{--sr:1.5deg;}
+  .shayari-photo:hover{
+    transform:rotate(0deg) scale(1.03);
+    box-shadow:0 22px 44px rgba(139,47,69,0.22);
+  }
+  .shayari-photo .sp-frame{
+    aspect-ratio:4/5;
+    overflow:hidden;
+    background:#eee;
+    position:relative;
+  }
+  .shayari-photo .sp-frame img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    filter:sepia(0.1) saturate(1.05);
+  }
+  .shayari-photo .corner{
+    position:absolute;
+    width:16px; height:16px;
+    background:var(--gold-light);
+    opacity:0.9;
+  }
+  .shayari-photo .corner.tl{top:-1px; left:-1px; clip-path:polygon(0 0,100% 0,0 100%);}
+  .shayari-photo .corner.br{bottom:-1px; right:-1px; clip-path:polygon(100% 0,100% 100%,0 100%);}
+
+  .shayari-text{
+    max-width:420px;
+  }
+  .shayari-text p{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-size:1.18rem;
+    line-height:1.85;
+    color:var(--rose-deep);
+    margin:0;
+  }
+  .shayari-text .mark{
+    display:block;
+    font-family:'Caveat',cursive;
+    font-size:1.3rem;
+    color:var(--gold);
+    margin-top:8px;
+  }
+
+  @media (max-width:520px){
+    .letter-paper{padding:56px 7vw 44px;}
+    .shayari-paper{padding:44px 7vw 44px;}
+    .photo-card{width:120px;}
+    .shayari-photo{width:180px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="dustField"></div>
+
+<div id="password-screen">
+  <div class="password-box">
+    <div class="password-lock">🔐</div>
+    <h2>The Secret about Me -
+      <br>The 2nd Page About Maidam Jii..</h2>
+    <p>❤️‍🩹</p>
+    <form id="passwordForm">
+      <input
+        id="passwordInput"
+        class="password-input"
+        type="password"
+        placeholder="Password"
+        autocomplete="off"
+        aria-label="Password"
+      >
+      <button class="password-btn" type="submit">Please Enter !!</button>
+      <p id="passwordError" class="password-error" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ============ ENVELOPE INTRO ============ -->
+<div id="envelope-screen">
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope">
+      <div class="env-body"></div>
+      <div class="env-seal">❤️‍🩹</div>
+      <div class="env-flap"></div>
+    </div>
+    <p class="cue">Tap to Open</p>
+    <p class="cue-sub">A letter for Muskan</p>
+  </div>
+</div>
+
+<!-- ============ LETTER ============ -->
+<section id="letter-stage">
+  <div class="letter-paper" id="letterPaper">
+    <span class="corner-flourish tl"></span>
+    <span class="corner-flourish tr"></span>
+    <span class="corner-flourish bl"></span>
+    <span class="corner-flourish br"></span>
+
+    <p class="letter-eyebrow">दिल से, बस तुम्हारे लिए</p>
+    <h1 class="letter-title">Ek Khat
+      <span class="to-name">Payri Maidam ji</span>
+    </h1>
+
+    <div class="divider"><span class="rule"></span><span class="diamond"></span><span class="rule"></span></div>
+
+    <div class="letter-body">
+      <p class="first">Pyaari Maidam ji, jab tumse pehli baar nazar mili thi, tabhi se dil ne keh diya tha ki tum hi woh ho jahan se yeh nazar kabhi ja hi nahi paayegi. Uss din se aaj tak, har muskaan teri, har pal tere naam raha.</p>
+
+      <div class="gallery">
+        <div class="photo-card"><div class="ph-frame"><img src="" data-key="p1" alt="Maidam ji"></div><div class="corner tl"></div><div class="corner br"></div><p class="ph-cap">Woh Pehli Muskaan</p></div>
+        <div class="photo-card"><div class="ph-frame"><img src="" data-key="p7" alt="Maidam ji"></div><div class="corner tl"></div><div class="corner br"></div><p class="ph-cap">Woh Andaaz</p></div>
+        <div class="photo-card"><div class="ph-frame"><img src="" data-key="p2" alt="Maidam ji"></div><div class="corner tl"></div><div class="corner br"></div><p class="ph-cap">Sunehri Shaam</p></div>
+        <div class="photo-card"><div class="ph-frame"><img src="" data-key="p10" alt="Maidam ji"></div><div class="corner tl"></div><div class="corner br"></div><p class="ph-cap">Ek Nazar</p></div>
+        <div class="photo-card"><div class="ph-frame"><img src="" data-key="p4" alt="Maidam ji"></div><div class="corner tl"></div><div class="corner br"></div><p class="ph-cap">Chhoti Si Khushi</p></div>
+      </div>
+      <p>Jab pahli baar jab tujhe Dekha...Kuch khaas sa laga "DIL" ke kone me ek Pyar sa jaga, Teri Muskan Ne Jadu sa kar diya, ki har kam ke pal me kushiyo me badal diya, teri baton ne dil ko chuu liya, ki her lambha tujhe sochne jarori sa ho gya , ab har subah sabse pahle teri yaad ati hain ki tu mil jaye ye Meri Rooh yehi fariyad kerti hain.</p>
+
+      <p>Subah uthte hi phli nazar Gallary per jati hai jisse mera per day ka safar suru hota hai, ur college ki wo phli Nazar se tumko dekhna DIL ko bhut sukoon deta hain.
+        Tumhari muskaan, tumhari aankhein, tumhari baatein, tumhari har ek ada, har ek andaaz, har ek pal mere liye ek nayi khushi ka sabab hain.Tum meri zindagi ki sabse khoobsurat hissa ho pata hai kyo jo mai kabhi ajtak kisi ladki se baat tak nhi ki wo tumne batya tumnse bahut kuch shikya hai mujhe sayd isliye Mujhe tumse nahi tumhari in adawo se pyar sa ho gya hain..Jo ki main wo moments wo college ke pal kabhi nhi bhul paunga, ek time ke liye mai sabko bhul jaunga lekin tumko kabhi nhi bhulpaunga chaah ker bhi nahi..
+      </p>
+
+      <p class="highlight">"Chand" bhi Tumhari "khubsurati" se sharmata hai
+      "Sitara" bhi Tumhara "pata" puchne aata hai
+      Itni "mohabbat" hogayi hai humein "tumse"
+      Tumhara "khayal" jab bhi aata hai
+      Yeh "dil" muskurata hai.</p>
+
+      <p>Mai jab bhi bhut jayda tension ur stress feel karta hoon, bs us time tumhara khyal ata hain, bass mai anken band kerta hu ur ek badi si screen per tumhara chehara mera samne aaa jata hain ur ek Halki si muskan ke sath meri sari problem solve ho jati hai.</p>
+
+      <p class="highlight">Tum sath hoti ho to dil ko bhut sukoon ur padahi me man lagta hain us time yesa lagata hai ki duniya ki sari kushi mil gayi hain.</p>
+    </div>
+
+    <div class="letter-signoff">
+      <p>Tumhara, hamesha ke liye —</p>
+      <p class="sign">The Un-Fav Adi..!!</p>
+    </div>
+
+    <div class="wax-final">❤️‍🩹</div>
+  </div>
+</section>
+
+<!-- ============ SHAYARI GALLERY ============ -->
+<section id="shayari-stage">
+  <div class="shayari-paper" id="shayariPaper">
+    <span class="corner-flourish tl"></span>
+    <span class="corner-flourish tr"></span>
+    <span class="corner-flourish bl"></span>
+    <span class="corner-flourish br"></span>
+
+    <div class="shayari-heading">
+      <p class="letter-eyebrow">हर तस्वीर के साथ, एक जज़्बात</p>
+      <h2>The infinite love of words which is never describe about you !!</h2>
+    </div>
+
+    <div class="shayari-grid">
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n1" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Jii bhar ke dekhne batihe usse,<br>to saam kya ek umrr bhi kam lagti hia <br> wo itni khbsoorat hain <br> wo itni khoobsurat hain ki uske aage duniya ki har KHUBSURATI BHRAM lagti hain.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n2" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Am not a sayar but,<br>Teri ankhen <br> wo itni khbsoorat hain <br> wo itni khoobsurat hain ki uske aage duniya ki har KHUBSURATI BHRAM lagti hain.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n3" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Samndar se Gehra Kya Hai,<br>TUMHARI ANKHEN <BR> Sahad se mitha kya hai-TUMHARI BATEEN
+          <BR> SUKOON KYA HAI TUMHARI BAHEN
+          <BR> Jine ki vajah tumhari SASEN
+          <BR> Mere dukh ka karan tumahri AASHU 
+          <br> Tu meri mohaabat hain tujhe kudha likh du ,mere pass Mohaabat ke siwa kuch nhi hain
+          <br> iske alawa bhala tuje mai kya Duu? .</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n4" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Am not a sayr but, Teri Ankhon pe main likh nahi sakta,<br>Teri Khoobsurati ke age koi tik nahi sakta, <br> Tu chahe muft me kharid le mujhe, <br> koi ur chahe to mai tikk nhi sakta.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n5" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Ki ye Tikhi nazre tumhari,<br>ye Bhikre Zulfen tumhari,<br> ki Mujhe Nazar Andaz karna Tera !! <br>Zara soch Kya Haal Hota hoga mera.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n6" alt="Muskan"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>In English we Say You are Very very Beautiful,<br> But in sayri <br> TUM WOH CHNAD HO JIS PER KOI DAAG NAHI <BR> TUM ITNI KOOBSURAT HO JISKA KOI HISAB NAHI.</p>
+          <span class="mark">❤️‍🩹</span>
+          <div class="letter-signoff">
+            <p>--------):--—</p>
+            <p class="sign">Tum per to puri kitab likh du,<br> magar panno per tera sath nahi hoga
+              <br>Duniya padegi bade saukh se mujhe, <br> Per mere dard ka unhe Yehsas Nahi Hoga.!!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ SHAYARI GALLERY ============ -->
+<section id="shayari-stage-2">
+  <div class="shayari-paper" id="shayariPaper2">
+    <span class="corner-flourish tl"></span>
+    <span class="corner-flourish tr"></span>
+    <span class="corner-flourish bl"></span>
+    <span class="corner-flourish br"></span>
+
+    <div class="shayari-heading">
+      <p class="letter-eyebrow">हर तस्वीर के साथ, एक जज़्बात</p>
+      <h2>The Undefined Words who had never described your Beauty</h2>
+    </div>
+
+    <div class="shayari-grid">
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n1" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Teri chaal mein woh sukoon hai, jise dekh kar raste bhi thehar jaate hain,<br>Tujhe dekh kar hi jaise saare gham utar jaate hain.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n2" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Teri is masoom si muskaan mein, meri saari thakan ghul jaati hai,<br>Bas ek jhalak teri, aur meri shaam sanwar jaati hai.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n3" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Bina kuch kahe bhi, teri khamoshi kitna kuch keh jaati hai,<br>Yeh dil bhi teri baaton se pehle, teri adaaon se reh jaati hai.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n4" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Teri in aankhon mein kho jaana, mera sabse pyaara nasha hai,<br>Inhi ke saaye mein basne ka, mera bas ek sapna hai.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n5" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Rang chahe kaale-safed ho jaayein, teri khoobsurati kabhi phiki nahi padti,<br>Har andaaz tera, dil pe hi jaake thehar jaati hai.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+
+      <div class="shayari-item">
+        <div class="shayari-photo"><div class="sp-frame"><img src="" data-key="n6" alt="Maidam"></div><div class="corner tl"></div><div class="corner br"></div></div>
+        <div class="shayari-text">
+          <p>Ek phool teri zulfon mein, aur ek phool tera muskurana,<br>Dono hi itne khoobsurat hain, ki mushkil hai inse nazar hatana.</p>
+          <span class="mark">❤️‍🩹</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="images_data.js"></script>
+<script>
+  const PASSWORD = 'Love';
+
+  const passwordScreen = document.getElementById('password-screen');
+  const passwordForm = document.getElementById('passwordForm');
+  const passwordInput = document.getElementById('passwordInput');
+  const passwordError = document.getElementById('passwordError');
+
+  if (passwordInput) passwordInput.focus();
+
+  if (passwordForm) {
+    passwordForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (passwordInput && passwordInput.value.trim() === PASSWORD) {
+        if (passwordError) passwordError.textContent = '';
+        if (passwordScreen) passwordScreen.classList.add('gone');
+        setTimeout(() => {
+          if (passwordScreen && passwordScreen.parentNode) {
+            passwordScreen.remove();
+          }
+        }, 750);
+      } else {
+        if (passwordError) {
+          passwordError.textContent = 'Password galat hai. Dobara try karo ❤️‍🩹';
+        }
+        if (passwordInput) {
+          passwordInput.value = '';
+          passwordInput.focus();
+        }
+      }
+    });
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const field = document.getElementById('dustField');
+  if (!reduceMotion && field) {
+    for (let i = 0; i < 20; i++) {
+      const d = document.createElement('div');
+      d.className = 'dust';
+      const size = 2 + Math.random() * 3;
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.animationDuration = (14 + Math.random() * 16) + 's';
+      d.style.animationDelay = (Math.random() * 14) + 's';
+      field.appendChild(d);
+    }
+  }
+
+  document.querySelectorAll('.ph-frame img, .sp-frame img').forEach((img) => {
+    const key = img.getAttribute('data-key');
+    if (key && IMG && IMG[key]) {
+      img.src = 'data:image/jpeg;base64,' + IMG[key];
+    }
+  });
+
+  const wrap = document.getElementById('envelopeWrap');
+  const screen = document.getElementById('envelope-screen');
+  const paper = document.getElementById('letterPaper');
+  const shayariPaper = document.getElementById('shayariPaper');
+
+  if (wrap) {
+    wrap.addEventListener('click', () => {
+      if (wrap.classList.contains('open')) return;
+      wrap.classList.add('open');
+      setTimeout(() => {
+        if (screen) screen.classList.add('gone');
+        if (paper) paper.classList.add('shown');
+        setTimeout(() => {
+          if (shayariPaper) shayariPaper.classList.add('shown');
+        }, 250);
+      }, 650);
+    });
+  }
+</script>
+
+</body>
+</html>
